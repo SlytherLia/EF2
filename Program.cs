@@ -12,10 +12,11 @@ namespace EF2
         {
             Block3Context ctx = new Block3Context();
             bool running = true;
+            start();
 
             while (running)
             {
-                start();
+                continueConsole();
             }
 
 
@@ -357,6 +358,14 @@ namespace EF2
                     .OrderBy(x => x.Film.FilmName)
                     .ToList()
                     .ForEach(x => Console.WriteLine("{0}, {1} --- {2} {3}", x.Film.FilmName, x.Film.Erscheinungsjahr, x.Schauspieler.Vorname, x.Schauspieler.Nachname));
+            }
+
+            void continueConsole() {
+                Console.WriteLine("\n" +
+                    "Press a Key to continue");
+                Console.ReadLine();
+                Console.Clear();
+                start();
             }
         }
     }
