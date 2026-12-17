@@ -124,6 +124,7 @@ namespace EF2
             {
                 string movieName = "";
                 short releaseYear = 0;
+                string? genre = null;
 
                 Console.WriteLine("Type in the Movie Name");
                 try
@@ -146,9 +147,26 @@ namespace EF2
                     addMovie();
                 }
 
+                Console.WriteLine("Type in the Genre, if no Genre then press Enter");
+                try
+                {
+                    genre = Console.ReadLine();
+
+                    if (genre == "")
+                    {
+                        genre = null;
+                    }
+                }
+                catch
+                {
+                    Console.WriteLine("No valid input. Please Try Again.");
+                    addMovie();
+                }
+
                 Filme newMovie = new();
                 newMovie.FilmName = movieName;
                 newMovie.Erscheinungsjahr = releaseYear;
+                newMovie.Genre = genre;
 
                 ctx.Filmes.Add(newMovie);
 
@@ -230,6 +248,15 @@ namespace EF2
                 }
 
                 Schauspieler actor =  await ctx.Schauspielers.FirstAsync(x => x.Id == actorId);
+
+                SchauspielerFilme link = await ctx.SchauspielerFilmes.FirstAsync(x => x.SchauspielerId == actor.Id);
+
+                if (link != null) 
+                {
+                    ctx.SchauspielerFilmes.Remove(link);
+                    ctx.SaveChanges();
+                }
+
                 ctx.Schauspielers.Remove(actor);
                 ctx.SaveChanges();
             }
@@ -253,6 +280,15 @@ namespace EF2
                 }
 
                 Filme movie = await ctx.Filmes.FirstAsync(x => x.Id == movieId);
+
+                SchauspielerFilme link = await ctx.SchauspielerFilmes.FirstAsync(x => x.FilmId == movie.Id);
+
+                if (link != null)
+                {
+                    ctx.SchauspielerFilmes.Remove(link);
+                    ctx.SaveChanges();
+                }
+
                 ctx.Filmes.Remove(movie);
                 ctx.SaveChanges();
             }
@@ -292,7 +328,21 @@ namespace EF2
             void showAll()
             {
                 Console.WriteLine("All Movies:");
-                ctx.Filmes.ToList().ForEach(x => Console.WriteLine("{0} - {1} - {2}", x.Id, x.FilmName, x.Erscheinungsjahr));
+                List<Filme> list = ctx.Filmes.ToList();
+
+                foreach(Filme f in list)
+                {
+                    Console.Write("{0} - {1} - {2}", f.Id, f.FilmName, f.Erscheinungsjahr);
+
+                    if (f.Genre != null)
+                    {
+                        Console.WriteLine(" - {0}", f.Genre);
+                    } else
+                    {
+                        Console.WriteLine();
+                    }
+                }
+
                 Console.WriteLine("----------------------------------------------------------------\n" +
                     "All Actors");
                 ctx.Schauspielers.ToList().ForEach(x => Console.WriteLine("{0} - {1} {2}", x.Id, x.Vorname, x.Nachname));

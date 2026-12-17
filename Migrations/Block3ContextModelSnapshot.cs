@@ -31,14 +31,20 @@ namespace EF2.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<short?>("Erscheinungsjahr")
+                        .IsRequired()
                         .HasColumnType("smallint");
 
                     b.Property<string>("FilmName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Genre")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id")
-                        .HasName("PK__Filme__3214EC075EF83A3D");
+                        .HasName("PK__Filme__3214EC07412EEB57");
 
                     b.ToTable("Filme", (string)null);
                 });
@@ -52,21 +58,29 @@ namespace EF2.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Nachname")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Vorname")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id")
-                        .HasName("PK__Schauspi__3214EC071F0BECC1");
+                        .HasName("PK__Schauspi__3214EC0779EDDE82");
 
                     b.ToTable("Schauspieler", (string)null);
                 });
 
             modelBuilder.Entity("EF2.Models.SchauspielerFilme", b =>
                 {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("FilmId")
                         .HasColumnType("int")
                         .HasColumnName("film_id");
@@ -74,6 +88,9 @@ namespace EF2.Migrations
                     b.Property<int>("SchauspielerId")
                         .HasColumnType("int")
                         .HasColumnName("schauspieler_id");
+
+                    b.HasKey("Id")
+                        .HasName("PK__Schauspi__3214EC072CE34D28");
 
                     b.HasIndex("FilmId");
 
@@ -85,20 +102,30 @@ namespace EF2.Migrations
             modelBuilder.Entity("EF2.Models.SchauspielerFilme", b =>
                 {
                     b.HasOne("EF2.Models.Filme", "Film")
-                        .WithMany()
+                        .WithMany("SchauspielerFilmes")
                         .HasForeignKey("FilmId")
                         .IsRequired()
-                        .HasConstraintName("FK__Schauspie__film___403A8C7D");
+                        .HasConstraintName("FK__Schauspie__film___49C3F6B7");
 
                     b.HasOne("EF2.Models.Schauspieler", "Schauspieler")
-                        .WithMany()
+                        .WithMany("SchauspielerFilmes")
                         .HasForeignKey("SchauspielerId")
                         .IsRequired()
-                        .HasConstraintName("FK__Schauspie__schau__3F466844");
+                        .HasConstraintName("FK__Schauspie__schau__48CFD27E");
 
                     b.Navigation("Film");
 
                     b.Navigation("Schauspieler");
+                });
+
+            modelBuilder.Entity("EF2.Models.Filme", b =>
+                {
+                    b.Navigation("SchauspielerFilmes");
+                });
+
+            modelBuilder.Entity("EF2.Models.Schauspieler", b =>
+                {
+                    b.Navigation("SchauspielerFilmes");
                 });
 #pragma warning restore 612, 618
         }

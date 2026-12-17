@@ -10,7 +10,7 @@ namespace EF2.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-           /* 
+           /*
              migrationBuilder.CreateTable(
                 name: "Filme",
                 columns: table => new
